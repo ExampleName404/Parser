@@ -88,9 +88,23 @@ class ParseError
 
 ## 💻 Технологии
 
-* .NET Framework 4.6–4.7
-* WinForms или WPF
-* ClosedXML (для работы с Excel)
+* .NET Framework 4.7.2
+* WinForms (SDK-style .csproj с явными `Reference`)
+* ClosedXML — для `.xlsx`
+* NPOI — для `.xls` (ClosedXML старый бинарный формат не умеет)
+
+---
+
+## 🏦 Поддерживаемые форматы
+
+| Формат | Парсер |
+| --- | --- |
+| 1C Client-Bank Exchange (`.txt`) | `OneCExchangeTxtParser` — UTF-8 / CP1251 авто-детект |
+| Halyk Bank (`.xlsx`) | `HalykXlsxParser` |
+| Bank RBK + ForteBank (общий лист `report_acc_statement`) | `ReportAccStatementParser` |
+| Bank ЦентрКредит (`Выписка`: ВСС, Б21, «Выписка с…») | `CentrCreditXlsParser` |
+| NEWLIN (`Page 1`) | `NewLineXlsParser` |
+| Прочее `.xls/.xlsx` | `GenericExcelParser` — даёт «формат не поддерживается» + превью первой строки |
 
 ---
 
@@ -117,11 +131,23 @@ class ParseError
 
 ## 🚀 Запуск
 
-1. Открыть решение в Visual Studio 2022+
-2. Подключить зависимости (например, ClosedXML)
-3. Запустить UI-проект
-4. Загрузить файл
-5. Смотреть, как всё либо работает, либо ломается красиво
+**Быстро:** двойной клик по `run.bat` в корне — соберёт при необходимости через MSBuild 2022 и откроет UI.
+
+**Вручную:**
+
+1. Открыть `Parser.sln` в Visual Studio 2022
+2. Build solution — NuGet подтянет ClosedXML + NPOI сам
+3. Запустить проект `Parser.UI` (или `src\Parser.UI\bin\Debug\net472\Parser.UI.exe`)
+4. Перетащить файл(ы) в окно — на каждый появится вкладка с таблицей и списком ошибок
+
+**CLI для проверки без UI:**
+
+```bat
+src\Parser.Cli\bin\Debug\net472\Parser.Cli.exe samples\ForteBank.xls
+src\Parser.Cli\bin\Debug\net472\Parser.Cli.exe --dump 20 samples\NEWLIN_1.xls
+```
+
+`--dump N` печатает сырые строки листа — используется при добавлении нового формата.
 
 ---
 
